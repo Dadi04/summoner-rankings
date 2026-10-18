@@ -22,6 +22,58 @@ namespace backend.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("backend.Models.ChampionStats", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Assists")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ChampionId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("Cs")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("DamageDealt")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Deaths")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Games")
+                        .HasColumnType("int");
+
+                    b.Property<long>("GoldEarned")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Kills")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QueueId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("TimePlayedSeconds")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Wins")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId", "ChampionId", "QueueId")
+                        .IsUnique();
+
+                    b.ToTable("ChampionStats");
+                });
+
             modelBuilder.Entity("backend.Models.Favorite", b =>
                 {
                     b.Property<int>("Id")
@@ -33,26 +85,23 @@ namespace backend.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<string>("Region")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("SummonerName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("int");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId", "SummonerName", "Region")
+                    b.HasIndex("PlayerId");
+
+                    b.HasIndex("UserId", "PlayerId")
                         .IsUnique();
 
                     b.ToTable("Favorites");
                 });
 
-            modelBuilder.Entity("backend.Models.Player", b =>
+            modelBuilder.Entity("backend.Models.LeagueMatch", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -60,104 +109,48 @@ namespace backend.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<long>("AddedAt")
+                    b.Property<int>("ChampionId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("MatchEndTimestamp")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("AllGamesChampionStatsData")
+                    b.Property<string>("MatchId")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("MatchJson")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("AllGamesRoleStatsData")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AllMatchIds")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("EntriesData")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("MasteriesData")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("PlayerBasicInfoId")
+                    b.Property<int>("PlayerId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Puuid")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("RankedFlexChampionStatsData")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RankedFlexRoleStatsData")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RankedSoloChampionStatsData")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RankedSoloRoleStatsData")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SpectatorData")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SummonerData")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("TotalMasteryScoreData")
+                    b.Property<int>("QueueId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<bool>("Win")
+                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PlayerBasicInfoId");
+                    b.HasIndex("PlayerId", "MatchEndTimestamp");
 
-                    b.HasIndex("Puuid");
+                    b.HasIndex("PlayerId", "MatchId")
+                        .IsUnique();
 
-                    b.ToTable("Players");
+                    b.HasIndex("PlayerId", "QueueId");
+
+                    b.ToTable("LeagueMatches");
                 });
 
-            modelBuilder.Entity("backend.Models.PlayerBasicInfo", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<long>("LatestTimestamp")
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("ProfileIcon")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Region")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SummonerName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SummonerTag")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("PlayersBasicInfo");
-                });
-
-            modelBuilder.Entity("backend.Models.PlayerLpSnapshot", b =>
+            modelBuilder.Entity("backend.Models.LpSnapshot", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -173,27 +166,30 @@ namespace backend.Migrations
 
                     b.Property<string>("QueueType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("Rank")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
 
                     b.Property<DateTimeOffset>("TakenAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Tier")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PlayerId");
+                    b.HasIndex("PlayerId", "QueueType", "TakenAt");
 
-                    b.ToTable("PlayerLpSnapshots");
+                    b.ToTable("LpSnapshots");
                 });
 
-            modelBuilder.Entity("backend.Models.PlayerMatch", b =>
+            modelBuilder.Entity("backend.Models.Player", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -201,21 +197,79 @@ namespace backend.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<long>("MatchEndTimestamp")
+                    b.Property<string>("GameName")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<DateTimeOffset>("LastUpdated")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("LatestMatchEndTimestamp")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("MatchJson")
+                    b.Property<int>("ProfileIconId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Puuid")
                         .IsRequired()
+                        .HasMaxLength(78)
+                        .HasColumnType("nvarchar(78)");
+
+                    b.Property<int>("RankedFlexLosses")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RankedFlexLp")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RankedFlexRank")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("PlayerId")
+                    b.Property<string>("RankedFlexTier")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RankedFlexWins")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RankedSoloLosses")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RankedSoloLp")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RankedSoloRank")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RankedSoloTier")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RankedSoloWins")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("SummonerLevel")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TagLine")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<int>("TotalMasterScore")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PlayerId");
+                    b.HasIndex("Puuid")
+                        .IsUnique();
 
-                    b.ToTable("PlayerMatches");
+                    b.HasIndex("GameName", "TagLine", "Region");
+
+                    b.ToTable("Players");
                 });
 
             modelBuilder.Entity("backend.Models.Race", b =>
@@ -247,7 +301,7 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId", "IsPublic");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Races");
                 });
@@ -275,9 +329,15 @@ namespace backend.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsAdmin")
+                        .HasColumnType("bit");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -287,40 +347,15 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("isAdmin")
-                        .HasColumnType("bit");
-
                     b.HasKey("Id");
 
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("backend.Models.Favorite", b =>
-                {
-                    b.HasOne("backend.Models.User", "User")
-                        .WithMany("Favorites")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("backend.Models.Player", b =>
-                {
-                    b.HasOne("backend.Models.PlayerBasicInfo", "PlayerBasicInfo")
-                        .WithMany()
-                        .HasForeignKey("PlayerBasicInfoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("PlayerBasicInfo");
-                });
-
-            modelBuilder.Entity("backend.Models.PlayerLpSnapshot", b =>
+            modelBuilder.Entity("backend.Models.ChampionStats", b =>
                 {
                     b.HasOne("backend.Models.Player", "Player")
-                        .WithMany("PlayerLpSnapshots")
+                        .WithMany("ChampionStats")
                         .HasForeignKey("PlayerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -328,10 +363,40 @@ namespace backend.Migrations
                     b.Navigation("Player");
                 });
 
-            modelBuilder.Entity("backend.Models.PlayerMatch", b =>
+            modelBuilder.Entity("backend.Models.Favorite", b =>
                 {
                     b.HasOne("backend.Models.Player", "Player")
-                        .WithMany()
+                        .WithMany("FavoritedBy")
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.User", "User")
+                        .WithMany("Favorites")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("backend.Models.LeagueMatch", b =>
+                {
+                    b.HasOne("backend.Models.Player", "Player")
+                        .WithMany("LeagueMatches")
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+                });
+
+            modelBuilder.Entity("backend.Models.LpSnapshot", b =>
+                {
+                    b.HasOne("backend.Models.Player", "Player")
+                        .WithMany("LpSnapshots")
                         .HasForeignKey("PlayerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -371,7 +436,13 @@ namespace backend.Migrations
 
             modelBuilder.Entity("backend.Models.Player", b =>
                 {
-                    b.Navigation("PlayerLpSnapshots");
+                    b.Navigation("ChampionStats");
+
+                    b.Navigation("FavoritedBy");
+
+                    b.Navigation("LeagueMatches");
+
+                    b.Navigation("LpSnapshots");
 
                     b.Navigation("RacePlayers");
                 });

@@ -756,7 +756,7 @@ namespace backend.Endpoints {
 
                 foreach (var match in newMatchesList) {
                     var matchJson = JsonSerializer.Serialize(match);
-                    dbContext.PlayerMatches.Add(new PlayerMatch {
+                    dbContext.PlayerMatches.Add(new LeagueMatch {
                         PlayerId = existingPlayer.Id,
                         MatchJson = matchJson,
                         MatchEndTimestamp = MatchSortingHelper.GetMatchEndUnixTime(match)
@@ -800,7 +800,7 @@ namespace backend.Endpoints {
                         lastSnapshot.LeaguePoints != entry.leaguePoints;
 
                     if (changed) {
-                        dbContext.PlayerLpSnapshots.Add(new PlayerLpSnapshot {
+                        dbContext.PlayerLpSnapshots.Add(new LpSnapshot {
                             PlayerId = existingPlayer.Id,
                             QueueType = entry.queueType,
                             Tier = entry.tier,

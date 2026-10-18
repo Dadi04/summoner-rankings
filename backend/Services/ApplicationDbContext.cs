@@ -7,50 +7,54 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services {
     public class ApplicationDbContext : DbContext {
-        public ApplicationDbContext(DbContextOptions options) : base(options) {}
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) {}
 
-        public DbSet<Player> Players { get; set; } = null!;
-        public DbSet<PlayerBasicInfo> PlayersBasicInfo { get; set; } = null!;
-        public DbSet<PlayerMatch> PlayerMatches { get; set; }
-        public DbSet<Race> Races { get; set; } = null!;
-        public DbSet<User> Users { get; set; }
-        public DbSet<RacePlayer> RacePlayers { get; set; }
-        public DbSet<PlayerLpSnapshot> PlayerLpSnapshots { get; set; }
-        public DbSet<Favorite> Favorites { get; set; }
-
+        public DbSet<Player> Players => Set<Player>();
+        public DbSet<ChampionStats> ChampionStats => Set<ChampionStats>();
+        public DbSet<LeagueMatch> LeagueMatches => Set<LeagueMatch>();
+        public DbSet<LpSnapshot> LpSnapshots => Set<LpSnapshot>();
+        public DbSet<User> Users => Set<User>();
+        public DbSet<Favorite> Favorites => Set<Favorite>();
+        public DbSet<Race> Races => Set<Race>();
+        public DbSet<RacePlayer> RacePlayers => Set<RacePlayer>();
+        
         protected override void OnModelCreating(ModelBuilder modelBuilder) {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<RacePlayer>()
-                .HasKey(rp => new { rp.RaceId, rp.PlayerId });
-            modelBuilder.Entity<RacePlayer>()
-                .HasOne(rp => rp.Race)
-                .WithMany(r => r.RacePlayers)
-                .HasForeignKey(rp => rp.RaceId)
-                .OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<RacePlayer>()
-                .HasOne(rp => rp.Player)
-                .WithMany(r => r.RacePlayers)
-                .HasForeignKey(rp => rp.PlayerId)
-                .OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<Race>()
-                .HasOne(r => r.User)
-                .WithMany(u => u.Races)
-                .HasForeignKey(r => r.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<PlayerLpSnapshot>()
-                .HasOne(lp => lp.Player)
-                .WithMany(p => p.PlayerLpSnapshots)
-                .HasForeignKey(lp => lp.PlayerId)
-                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Player>(entity => {
+                entity.Property(p => p.Puuid).HasMaxLength(78).IsRequired();
+                entity.Property(p => p.GameName).HasMaxLength(16).IsRequired(); 
+                entity.Property(p => p.TagLine).HasMaxLength(5).IsRequired();
+                entity.Property(p => p.Region).HasMaxLength(20).IsRequired(); // ?
 
-            modelBuilder.Entity<Player>().HasIndex(p => p.Puuid);
-            modelBuilder.Entity<Race>().HasIndex(r => new { r.UserId, r.IsPublic });
-            modelBuilder.Entity<RacePlayer>().HasIndex(rp => rp.PlayerId);
+                entity.HasIndex(p => p.Puuid).IsUnique();
 
-            modelBuilder.Entity<Favorite>()
-                .HasIndex(f => new { f.UserId, f.SummonerName, f.Region })
-                .IsUnique();
+                entity.HasIndex(p => new { p.GameName, p.TagLine, p.Region });
+            });
+
+            modelBuilder.Entity<ChampionStats>(entity => {
+                entity.HasIndex(cs => new { cs.PlayerId, cs.ChampionId, cs.QueueId }).IsUnique();
+            });
+
+            modelBuilder.Entity<LeagueMatch>(entity => {
+                entity.Property(lm => lm.MatchId).HasMaxLength(30).IsRequired(); // ?
+                entity.Property(lm => lm.Role).HasMaxLength(10);
+
+                entity.HasIndex(lm => new { lm.PlayerId, lm.MatchId }).IsUnique();
+                entity.HasIndex(lm => new { lm.PlayerId, lm.MatchEndTimestamp });
+                entity.HasIndex(lm => new { lm.PlayerId, lm.QueueId });
+            });
+
+            modelBuilder.Entity<LpSnapshot>(entity => {
+                entity.Property(s => s.QueueType).HasMaxLength(30).IsRequired(); // ?
+                entity.Property(s => s.Tier).HasMaxLength(15); // ?
+                entity.Property(s => s.Rank).HasMaxLength(5);
+
+                entity.HasIndex(s => new { s.PlayerId, s.QueueType, s.TakenAt });
+            });
+
+            modelBuilder.Entity<RacePlayer>().HasKey(rp => new { rp.RaceId, rp.PlayerId });
+            modelBuilder.Entity<Favorite>().HasIndex(f => new { f.UserId, f.PlayerId }).IsUnique();
         }
 
     }

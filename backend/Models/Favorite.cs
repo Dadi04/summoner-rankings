@@ -1,17 +1,12 @@
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+namespace backend.Models;
 
-namespace backend.Models {
-    public class Favorite {
-        [Key]
-        public int Id { get; set; }
-        
-        public int UserId { get; set; }
-        public string SummonerName { get; set; } = string.Empty;
-        public string Region { get; set; } = string.Empty;
-        public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
-        
-        [ForeignKey("UserId")]
-        public User User { get; set; } = null!;
-    }
-} 
+public class Favorite {
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public User User { get; set; } = null!;
+    
+    public int PlayerId { get; set; }
+    public Player Player { get; set; } = null!;
+    
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}

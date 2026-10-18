@@ -634,7 +634,7 @@ namespace backend.Endpoints {
                 await dbContext.SaveChangesAsync();  
 
                 foreach (var match in allMatchesDataList) {
-                    dbContext.PlayerMatches.Add(new PlayerMatch {
+                    dbContext.PlayerMatches.Add(new LeagueMatch {
                         PlayerId = player.Id,
                         MatchJson = JsonSerializer.Serialize(match),
                         MatchEndTimestamp = MatchSortingHelper.GetMatchEndUnixTime(match)

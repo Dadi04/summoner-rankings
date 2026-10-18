@@ -9,7 +9,7 @@ using System.Text.Json;
 using System.Security.Claims;
 
 using backend.Services;
-using backend.Endpoints;
+// using backend.Endpoints;
 
 Env.Load();
 var builder = WebApplication.CreateBuilder(args);
@@ -65,12 +65,12 @@ app.UseAuthorization();
 
 string apiKey = Environment.GetEnvironmentVariable("RIOT_API_KEY") ?? "";
 
-app.MapAuthEndpoints();
-app.MapFavoritesEndpoints();
-app.MapSearchAccountsEndpoints();
-app.MapProfileEndpoint(apiKey);
-app.MapUpdateProfileEndpoint(apiKey);
-app.MapLiveGameEndpoint();
-app.MapRacesEndpoints();
+// app.MapAuthEndpoints();
+// app.MapFavoritesEndpoints();
+// app.MapSearchAccountsEndpoints();
+// app.MapProfileEndpoint(apiKey);
+// app.MapUpdateProfileEndpoint(apiKey);
+// app.MapLiveGameEndpoint();
+// app.MapRacesEndpoints();
 
 app.Run();
